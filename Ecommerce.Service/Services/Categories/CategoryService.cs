@@ -9,6 +9,7 @@ using Ecommerce.Repository;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using static Ecommerce.Core.DTOS.CategoryDTOS.CreateUpdateCategoryDto;
 
 namespace Ecommerce.Service.Services.Categories
 {
@@ -50,5 +51,15 @@ namespace Ecommerce.Service.Services.Categories
 
             return _Mapper.Map<IEnumerable<ProductTypeDto>>(category.ProductTypes);
         }
+        public async Task<CategoryDto> CreateCateogry(CreateCategoryDto Entity)
+        {
+          var Category =  _Mapper.Map<Category>(Entity);
+          
+            await _unitOfWork.Repository<Category, int>().AddAsync(Category);
+            await _unitOfWork.SaveChanges();
+            return _Mapper.Map<CategoryDto>(Category);
+
+
+        }
     }
-}
+    }

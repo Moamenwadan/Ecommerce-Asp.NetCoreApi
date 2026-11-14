@@ -2,6 +2,7 @@
 using Ecommerce.Service.Services.Categories;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using static Ecommerce.Core.DTOS.CategoryDTOS.CreateUpdateCategoryDto;
 
 namespace Ecommerce.APIs.Controllers
 {
@@ -46,6 +47,13 @@ namespace Ecommerce.APIs.Controllers
                 return NotFound("This Category has no Types yet");
 
             return Ok(Types);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateCategory([FromBody] CreateCategoryDto Entity)
+        {
+            var Category = await _categoryService.CreateCateogry(Entity);
+            return Ok(Entity);
         }
     }
 }

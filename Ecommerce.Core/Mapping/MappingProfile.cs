@@ -9,6 +9,7 @@ using Microsoft.Extensions.Configuration;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using static Ecommerce.Core.DTOS.CategoryDTOS.CreateUpdateCategoryDto;
 
 namespace Ecommerce.Core.Mapping
 {
@@ -29,6 +30,14 @@ namespace Ecommerce.Core.Mapping
 
             CreateMap<Product, ProductSummaryDto>();
             CreateMap<ProductType, ProductTypeSummaryDto>();
+
+
+            CreateMap<CreateCategoryDto, Category>();
+            CreateMap<UpdateCategoryDto, Category>();
+
+
+
+            CreateMap<CustomerCart, CustomerCartDto>().ReverseMap();
 
         }
     }

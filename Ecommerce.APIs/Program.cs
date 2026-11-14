@@ -1,4 +1,6 @@
 
+using Ecommerce.APIs.Extensions;
+using Ecommerce.APIs.MiddleWares;
 using Ecommerce.APIs.Response;
 using Ecommerce.Core;
 using Ecommerce.Core.Mapping;
@@ -23,37 +25,41 @@ namespace Ecommerce.APIs
         {
             var builder = WebApplication.CreateBuilder(args);
 
+            builder.Services.AddApplicationServices(builder.Configuration);
             // Add services to the container.
+            #region I Make Refactoring For These builder
+            //builder.Services.AddControllers();
+            //builder.Services.AddEndpointsApiExplorer();
+            //builder.Services.AddSwaggerGen(c =>
+            //{
+            //    c.CustomSchemaIds(type => type.FullName);
+            //});
 
-            builder.Services.AddControllers();
-            builder.Services.AddEndpointsApiExplorer();
-            builder.Services.AddSwaggerGen(c =>
-            {
-                c.CustomSchemaIds(type => type.FullName);
-            });
+            #region
             //   builder.Services.AddSwaggerGen();
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
             //builder.Services.AddOpenApi();
             //builder.Services.AddEndpointsApiExplorer();
             //builder.Services.AddSwaggerGen();
-
-            builder.Services.AddDbContext<EcommerceDbContext>
-             (option => option.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"))
-            );
-            builder.Services.AddScoped<IProductService, ProductService>();
-            builder.Services.AddScoped<IProductTypeService, ProductTypeService>();
-            builder.Services.AddScoped<IBrandService, BrandService>();
-            builder.Services.AddScoped<ICategoryService, CategoryService>();
-            builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
-            builder.Services.AddAutoMapper(M => M.AddProfile(new MappingProfile(builder.Configuration)));
-
-        //    private IActionResult HandleValidationError(ActionContext context)
-        //{
-        //    return new BadRequestObjectResult(
-        //        new ApiValidationRequest(400, "badRequest")
-        //    );
-        //}
-        builder.Services.Configure<ApiBehaviorOptions>(settings =>
+            #endregion
+            //builder.Services.AddDbContext<EcommerceDbContext>
+            // (option => option.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"))
+            //);
+            //builder.Services.AddScoped<IProductService, ProductService>();
+            //builder.Services.AddScoped<IProductTypeService, ProductTypeService>();
+            //builder.Services.AddScoped<IBrandService, BrandService>();
+            //builder.Services.AddScoped<ICategoryService, CategoryService>();
+            //builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+            //builder.Services.AddAutoMapper(M => M.AddProfile(new MappingProfile(builder.Configuration)));
+#endregion
+            //    private IActionResult HandleValidationError(ActionContext context)
+            //{
+            //    return new BadRequestObjectResult(
+            //        new ApiValidationRequest(400, "badRequest")
+            //    );
+            //}
+            #region ValidationError 400 BadRequest
+            builder.Services.Configure<ApiBehaviorOptions>(settings =>
             {
                 //    options.InvalidModelStateResponseFactory = HandleValidationError;
                 settings.InvalidModelStateResponseFactory = (context) =>
@@ -67,6 +73,7 @@ namespace Ecommerce.APIs
                 };
 
             });
+            #endregion
 
             var app = builder.Build();
             var scope = app.Services.CreateScope();
@@ -81,13 +88,19 @@ namespace Ecommerce.APIs
                 LoggerFactory.CreateLogger<Program>().LogError(ex, "There are Problem During Apply Migration");
             }
 
+            app.UseMiddleware<ExceptionMiddleWare>();
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
             {
                 app.UseSwagger();
                 app.UseSwaggerUI();
+                app.MapGet("/", () => Results.Redirect("/swagger"));
+
             }
 
+            #region NotFound Route Or EndPoint
+            app.UseStatusCodePagesWithReExecute("/error/{0}");
+            #endregion
             app.UseHttpsRedirection();
 
             app.UseAuthorization();
