@@ -7,6 +7,7 @@ using Ecommerce.Repository;
 using Ecommerce.Repository.Data.Contexts;
 using Ecommerce.Repository.Repositories;
 using Ecommerce.Service.Services.Brands;
+using Ecommerce.Service.Services.Cache;
 using Ecommerce.Service.Services.Categories;
 using Ecommerce.Service.Services.Products;
 using Ecommerce.Service.Services.ProductTypes;
@@ -68,6 +69,7 @@ public static class DependencyInjection
         services.AddScoped<ICategoryService, CategoryService>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<ICustomerCartRepository, CustomerCartRepository>();
+        services.AddScoped<ICache, CacheService>();
 
 
 

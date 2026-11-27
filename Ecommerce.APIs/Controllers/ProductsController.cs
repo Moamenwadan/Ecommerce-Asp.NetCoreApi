@@ -1,4 +1,5 @@
-﻿using Ecommerce.APIs.Response;
+﻿using Ecommerce.APIs.Attributes;
+using Ecommerce.APIs.Response;
 using Ecommerce.Core.DTOS.ProductsDTOS;
 using Ecommerce.Core.DTOS.ProductTypesDTOS;
 using Ecommerce.Core.Entities;
@@ -20,6 +21,8 @@ namespace Ecommerce.APIs.Controllers
         }
         [ProducesResponseType(typeof(IEnumerable<ProductDto>), StatusCodes.Status200OK)]
         [HttpGet]
+        [Cache(50)]
+
         public async Task<IActionResult> GetAll() {
      var products = await  _productService.GetAllProductAsync();
             if (products == null || !products.Any())
@@ -47,6 +50,7 @@ namespace Ecommerce.APIs.Controllers
 
         [HttpGet("All")]
         [ProducesResponseType(typeof(IEnumerable<ProductDto>),StatusCodes.Status200OK)]
+        [Cache(50)]
         public async Task<IActionResult> GetAllProductSpec(
             string? sort,[FromQuery] int? brandId, [FromQuery] int? typeId, [FromQuery] string? search, [FromQuery] int PageIndex = 1,
             [FromQuery] int PageSize = 5
