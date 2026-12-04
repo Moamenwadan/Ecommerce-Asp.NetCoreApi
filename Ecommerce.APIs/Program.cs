@@ -8,6 +8,7 @@ using Ecommerce.Core.Services.Contruct;
 using Ecommerce.Repository;
 using Ecommerce.Repository.Data;
 using Ecommerce.Repository.Data.Contexts;
+using Ecommerce.Repository.UserData.Contexts;
 using Ecommerce.Service.Services.Brands;
 using Ecommerce.Service.Services.Categories;
 using Ecommerce.Service.Services.Products;
@@ -78,11 +79,15 @@ namespace Ecommerce.APIs
             var app = builder.Build();
             var scope = app.Services.CreateScope();
             var Context = scope.ServiceProvider.GetRequiredService<EcommerceDbContext>();
+            var UserContext = scope.ServiceProvider.GetRequiredService<UserDbContext>();
             var LoggerFactory = scope.ServiceProvider.GetRequiredService<ILoggerFactory>();
             try
             {
             await Context.Database.MigrateAsync();
+            await UserContext.Database.MigrateAsync();
             await StoreDbContextSeed.SeedAsync(Context);
+    
+
             }
             catch (Exception ex) {
                 LoggerFactory.CreateLogger<Program>().LogError(ex, "There are Problem During Apply Migration");

@@ -1,16 +1,19 @@
 ﻿
 using Ecommerce.Core;
+using Ecommerce.Core.Entities;
 using Ecommerce.Core.Mapping;
 using Ecommerce.Core.Repositories.Contruct;
 using Ecommerce.Core.Services.Contruct;
 using Ecommerce.Repository;
 using Ecommerce.Repository.Data.Contexts;
 using Ecommerce.Repository.Repositories;
+using Ecommerce.Repository.UserData.Contexts;
 using Ecommerce.Service.Services.Brands;
 using Ecommerce.Service.Services.Cache;
 using Ecommerce.Service.Services.Categories;
 using Ecommerce.Service.Services.Products;
 using Ecommerce.Service.Services.ProductTypes;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using StackExchange.Redis;
 
@@ -59,6 +62,11 @@ public static class DependencyInjection
          var  ConnectionString = configuration.GetConnectionString("Redis");
          return   ConnectionMultiplexer.Connect(ConnectionString);
         });
+
+        services.AddDbContext<UserDbContext>(options =>
+        {
+            options.UseSqlServer(configuration.GetConnectionString("UserConnection"));
+        });
     }
 
     private static void AddBusinessServices(IServiceCollection services)
@@ -70,6 +78,9 @@ public static class DependencyInjection
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<ICustomerCartRepository, CustomerCartRepository>();
         services.AddScoped<ICache, CacheService>();
+        services.AddIdentity<User, IdentityRole>()
+            .AddEntityFrameworkStores<UserDbContext>();
+
 
 
 
